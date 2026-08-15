@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BURGER RUSH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF3D6;
+    --cream-2:#FFE8B8;
+    --charcoal:#2B2118;
+    --ketchup:#E4572E;
+    --ketchup-dark:#C23F1B;
+    --mustard:#F4A300;
+    --lettuce:#7CB518;
+    --lettuce-dark:#5C8C0F;
+    --cheese:#FFC93C;
+    --bun:#D98E4A;
+    --bun-light:#E8A857;
+    --bun-dark:#B3703A;
+    --patty:#6B4226;
+    --patty-dark:#4A2D19;
+    --chicken:#E3A857;
+    --chicken-dark:#C4863A;
+    --steel:#3A4750;
+    --paper:#F7ECD3;
+    --ok:#5C9E3B;
+    --bad:#D64545;
+    --shadow: 0 6px 0 rgba(43,33,24,0.9);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;}
+  body{
+    font-family:'Quicksand',sans-serif;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(255,255,255,0.5) 0, transparent 45%),
+      linear-gradient(135deg, #FFE1A8 0%, #FFC978 45%, #F4A94F 100%);
+    background-attachment:fixed;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--charcoal);
+    overflow:hidden;
+  }
+  #app{
+    width:100%;
+    max-width:720px;
+    height:100vh;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+  .screen{ display:none; flex-direction:column; height:100%; min-height:0; padding:18px; overflow-y:auto; }
+  .screen.active{ display:flex; }
+
+  /* ---------- TITLE SCREEN ---------- */
+  #screen-title{ align-items:center; justify-content:center; text-align:center; gap:28px; }
+
+  /* ---------- COUNTDOWN SCREEN ---------- */
+  #screen-countdown{ align-items:center; justify-content:center; text-align:center; gap:10px; }
+  .countdown-number{
+    font-family:'Fredoka',sans-serif; font-weight:700;
+    font-size: clamp(120px, 42vw, 220px);
+    line-height:1;
+    background: repeating-linear-gradient(45deg, #E4362E 0 16px, #ffffff 16px 32px);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    -webkit-text-stroke: 5px var(--charcoal); paint-order: stroke fill;
+    animation: countPop .7s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes countPop{
+    0%{ transform:scale(.3) rotate(-6deg); opacity:0; }
+    55%{ transform:scale(1.18) rotate(2deg); opacity:1; }
+    100%{ transform:scale(1) rotate(0); opacity:1; }
+  }
+  .countdown-number.go-text{ font-size: clamp(64px, 20vw, 110px); }
+  .countdown-label{
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:18px;
+    letter-spacing:4px; color:var(--charcoal); opacity:.75;
+  }
+  .logo-wrap{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .logo-plate{
+    display:flex; flex-direction:column; align-items:center;
+    background: repeating-linear-gradient(0deg, transparent 0 8px, rgba(0,0,0,0.03) 8px 16px);
+  }
+  .logo-title{
+    font-family:'Fredoka',sans-serif; font-weight:700;
+    font-size:clamp(40px,10vw,64px);
+    color:var(--ketchup);
+    -webkit-text-stroke: 4px var(--charcoal);
+    paint-order: stroke fill;
+    letter-spacing:2px;
+    transform:rotate(-2deg);
+    text-shadow: 4px 6px 0 rgba(43,33,24,0.25);
+  }
+  .logo-sub{
+    font-family:'Fredoka',sans-serif; font-weight:600;
+    font-size:clamp(16px,3.6vw,22px);
+    color:var(--charcoal); letter-spacing:6px; margin-top:-6px;
+  }
+  .title-burger{ display:flex; flex-direction:column; align-items:center; gap:0; filter:drop-shadow(0 10px 10px rgba(0,0,0,0.25)); animation: floaty 3.2s ease-in-out infinite; }
+  @keyframes floaty{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .btn-start{
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:22px;
+    background:var(--ketchup); color:#fff; border:4px solid var(--charcoal);
+    padding:16px 46px; border-radius:50px; cursor:pointer;
+    box-shadow: var(--shadow);
+    transition: transform .08s ease;
+  }
+  .btn-start:active{ transform:translateY(6px); box-shadow:0 0 0 rgba(0,0,0,0);}
+  .title-hint{ font-size:14px; color:var(--charcoal); opacity:.7; max-width:340px; line-height:1.5; }
+
+  /* ---------- GAME SCREEN ---------- */
+  #screen-game{ gap:8px; padding-top:14px; overflow:hidden; }
+  .topbar{
+    display:flex; justify-content:space-between; align-items:flex-start; gap:8px;
+    font-family:'Fredoka',sans-serif; flex-shrink:0;
+  }
+  .stat-box{
+    background:var(--charcoal); color:var(--cream); border-radius:14px;
+    padding:8px 12px; text-align:center; min-width:78px; flex-shrink:0;
+  }
+  .stat-label{ font-size:11px; letter-spacing:2px; opacity:.75; }
+  .stat-value{ font-size:20px; font-weight:600; line-height:1.1; }
+  .heat-row{ display:flex; align-items:center; gap:6px; margin-top:4px; justify-content:center; }
+  .heat-bar{ width:50px; height:7px; border-radius:6px; background:rgba(255,255,255,0.15); overflow:hidden; }
+  .heat-fill{ height:100%; background:linear-gradient(90deg,var(--mustard),var(--ketchup)); width:0%; transition:width .25s ease; }
+
+  .score-center{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:var(--charcoal); color:var(--cream); border-radius:14px; padding:8px 10px;
+  }
+  .score-center .stat-value{ font-size:30px; color:var(--cheese); letter-spacing:1px; }
+
+  .timer-box{ min-width:96px; }
+  .timer-value{ font-size:26px; font-weight:700; transition:color .2s ease; }
+  .timer-track{ width:100%; height:8px; border-radius:6px; background:rgba(255,255,255,0.15); overflow:hidden; margin-top:4px; }
+  .timer-fill{ height:100%; border-radius:6px; background:var(--ok); transition:width .1s linear, background .2s ease; }
+  .timer-low .timer-value{ color:var(--ketchup); animation:pulse .5s infinite; }
+  @keyframes pulse{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
+
+  /* order ticket */
+  .ticket-wrap{
+    display:flex; justify-content:center; margin-top:2px; flex-shrink:0;
+    max-height:36vh; overflow:hidden;
+  }
+  .ticket-scale{
+    display:flex; justify-content:center;
+    transform-origin: top center;
+    transition: transform .15s ease;
+  }
+  .ticket{
+    position:relative;
+    background:var(--paper);
+    border:3px solid var(--charcoal);
+    border-radius:6px;
+    padding:14px 20px 18px;
+    width:min(100%,300px);
+    transform:rotate(-1.4deg);
+    box-shadow: var(--shadow);
+  }
+  .ticket::before{
+    content:'';
+    position:absolute; top:-14px; left:50%; transform:translateX(-50%);
+    width:26px; height:16px; background:var(--steel);
+    border-radius:4px; border:2px solid var(--charcoal);
+  }
+  .ticket-head{
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px;
+    letter-spacing:2px; text-align:center; border-bottom:2px dashed var(--charcoal);
+    padding-bottom:6px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .order-list{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 8px; max-width:230px; }
+  .order-chip{
+    display:flex; align-items:center; gap:5px;
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px;
+  }
+  .order-num{ font-size:10px; font-weight:700; color:var(--charcoal); opacity:.5; }
+  .order-swatch{ width:16px; height:16px; border-radius:4px; border:2px solid var(--charcoal); flex-shrink:0; }
+
+  /* build zone */
+  .build-zone{
+    flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+    position:relative; padding:6px 0 4px; overflow:hidden;
+  }
+  .burger-wrap{
+    display:flex; flex-direction:column; align-items:center;
+    transform-origin:bottom center;
+    transition: transform .15s ease;
+  }
+  .burger-stack{
+    display:flex; flex-direction:column-reverse; align-items:center;
+    min-height:24px;
+  }
+  .ing{
+    width:150px; height:26px; margin-top:-4px;
+    border:3px solid var(--charcoal); position:relative;
+    animation: drop .22s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes drop{ 0%{ transform:translateY(-40px) scale(1.05); opacity:0;} 100%{ transform:translateY(0) scale(1); opacity:1;} }
+  .ing-bun-bottom{ border-radius:10px 10px 60px 60px; background:linear-gradient(180deg,var(--bun-light),var(--bun)); margin-top:0; }
+  .ing-bun-top{ border-radius:60px 60px 10px 10px; height:34px; background:linear-gradient(180deg,var(--bun-light),var(--bun-dark));
+    box-shadow: inset 0 -6px 0 rgba(0,0,0,0.06);
+  }
+  .ing-bun-top::after{
+    content:''; position:absolute; inset:6px 14px auto 14px; height:60%;
+    background-image: radial-gradient(circle, #FFF3D9 2.5px, transparent 2.6px);
+    background-size: 16px 12px; opacity:.85;
+  }
+  .ing-patty{ height:20px; border-radius:8px; background:repeating-linear-gradient(55deg,var(--patty) 0 8px, var(--patty-dark) 8px 12px); }
+  .ing-cabbage{ height:22px; background:var(--lettuce);
+    clip-path: polygon(0% 30%,6% 5%,14% 35%,22% 8%,30% 32%,38% 6%,46% 34%,54% 8%,62% 32%,70% 6%,78% 34%,86% 8%,94% 32%,100% 10%,100% 100%,0% 100%);
+    box-shadow: inset 0 -6px 0 rgba(0,0,0,0.08);
+  }
+  .ing-cheese{ height:18px; background:var(--cheese); transform-origin:center;
+    clip-path: polygon(0 0,100% 0,100% 55%,90% 100%,78% 55%,66% 100%,54% 55%,42% 100%,30% 55%,18% 100%,6% 55%,0 100%);
+  }
+  .ing-chicken{ height:22px; border-radius: 45% 55% 50% 50% / 60% 55% 45% 40%; background:linear-gradient(160deg,var(--chicken),var(--chicken-dark));
+    box-shadow: inset 3px -3px 0 rgba(0,0,0,0.08);
+  }
+  .ing-chicken::after{
+    content:''; position:absolute; inset:0; border-radius:inherit;
+    background-image: radial-gradient(circle, rgba(74,45,25,0.35) 1.4px, transparent 1.6px);
+    background-size: 10px 10px;
+  }
+  .ing-sauce{ height:12px; background:transparent; border:none; margin-top:-10px; z-index:2; }
+  .ing-sauce svg{ width:100%; height:100%; display:block; overflow:visible; }
+
+  .plate{
+    width:190px; height:20px; border-radius:50%;
+    background:radial-gradient(ellipse at center, #fff 55%, #E7E2D6 100%);
+    border:3px solid var(--charcoal); margin-top:4px;
+    box-shadow: 0 4px 0 rgba(43,33,24,0.5);
+  }
+  .empty-hint{ font-family:'Fredoka',sans-serif; font-size:13px; color:var(--charcoal); opacity:.55; margin-bottom:6px; text-align:center; }
+
+  /* controls */
+  .controls{ display:flex; align-items:flex-end; gap:10px; flex-shrink:0; }
+  .tray-col{ flex:1; display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .reset-btn{
+    align-self:flex-start;
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:12px;
+    display:flex; align-items:center; gap:5px;
+    background:var(--steel); color:#fff; border:2px solid var(--charcoal); border-radius:20px;
+    padding:5px 12px; cursor:pointer; box-shadow:0 3px 0 rgba(43,33,24,0.7);
+  }
+  .reset-btn:active, .reset-btn.pressed{ transform:translateY(3px); box-shadow:none; }
+  .ingredient-tray{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
+  }
+  .ing-btn{
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    background:var(--paper); border:3px solid var(--charcoal); border-radius:12px;
+    padding:8px 4px 7px; cursor:pointer; box-shadow:0 4px 0 rgba(43,33,24,0.85);
+    transition: transform .06s ease;
+    user-select:none;
+  }
+  .ing-btn:active, .ing-btn.pressed{ transform:translateY(4px); box-shadow:none; }
+  .ing-btn .swatch{ width:34px; height:22px; border-radius:6px; border:2px solid var(--charcoal); }
+  .ing-btn .key{
+    font-size:10px; background:var(--charcoal); color:var(--cream); border-radius:4px;
+    padding:1px 6px; letter-spacing:1px;
+  }
+  .bell-btn{
+    font-family:'Fredoka',sans-serif; font-weight:700; color:#fff;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    width:92px; height:92px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #FFDD6B, var(--mustard) 55%, #C97F00 100%);
+    border:4px solid var(--charcoal); cursor:pointer;
+    box-shadow: 0 6px 0 rgba(43,33,24,0.85);
+    flex-shrink:0;
+  }
+  .bell-btn:active, .bell-btn.pressed{ transform:translateY(6px); box-shadow:none; }
+  .bell-icon{ font-size:26px; line-height:1; }
+  .bell-label{ font-size:12px; }
+  .bell-key{ font-size:9px; opacity:.85; }
+  .bell-btn.ring{ animation: ring .35s ease; }
+  @keyframes ring{ 0%,100%{transform:rotate(0)} 20%{transform:rotate(-14deg)} 40%{transform:rotate(12deg)} 60%{transform:rotate(-8deg)} 80%{transform:rotate(5deg)} }
+
+  /* feedback toast */
+  .feedback{
+    position:absolute; left:50%; top:38%; transform:translate(-50%,-50%) scale(.7);
+    font-family:'Fredoka',sans-serif; font-weight:700; font-size:34px;
+    padding:10px 26px; border-radius:16px; border:4px solid var(--charcoal);
+    opacity:0; pointer-events:none; z-index:20; text-align:center; white-space:nowrap;
+  }
+  .feedback.show{ animation: toast .8s ease forwards; }
+  .feedback.ok{ background:var(--ok); color:#fff; }
+  .feedback.bad{ background:var(--bad); color:#fff; }
+  @keyframes toast{
+    0%{ opacity:0; transform:translate(-50%,-50%) scale(.6);}
+    15%{ opacity:1; transform:translate(-50%,-50%) scale(1.08);}
+    25%{ transform:translate(-50%,-50%) scale(1);}
+    80%{ opacity:1;}
+    100%{ opacity:0; transform:translate(-50%,-60%) scale(1);}
+  }
+
+  /* ---------- GAME OVER ---------- */
+  #screen-gameover{ align-items:center; justify-content:center; text-align:center; gap:16px; }
+  .go-title{
+    font-family:'Fredoka',sans-serif; font-weight:700; font-size:40px; color:var(--charcoal);
+    -webkit-text-stroke: 3px var(--ketchup); paint-order: stroke fill;
+  }
+  .go-stats{ background:var(--paper); border:3px solid var(--charcoal); border-radius:14px; padding:18px 30px; display:flex; flex-direction:column; gap:10px; min-width:220px; box-shadow:var(--shadow); }
+  .go-row{ display:flex; justify-content:space-between; font-family:'Fredoka',sans-serif; font-size:16px; gap:20px; }
+  .go-row b{ font-size:20px; }
+  .btn-restart{
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:18px;
+    background:var(--charcoal); color:var(--cream); border:4px solid var(--charcoal);
+    padding:14px 36px; border-radius:50px; cursor:pointer; box-shadow:0 6px 0 rgba(0,0,0,0.4);
+  }
+  .btn-restart:active{ transform:translateY(6px); box-shadow:none; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+
+  @media (max-width:380px){
+    .ing{ width:120px; }
+    .stat-box{ min-width:74px; padding:6px 8px; }
+    .bell-btn{ width:78px; height:78px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TITLE -->
+  <div id="screen-title" class="screen active">
+    <div class="logo-wrap">
+      <div class="title-burger">
+        <div class="ing ing-bun-top" style="animation:none;"></div>
+        <div class="ing ing-cheese" style="animation:none;"></div>
+        <div class="ing ing-patty" style="animation:none;"></div>
+        <div class="ing ing-cabbage" style="animation:none;"></div>
+        <div class="ing ing-bun-bottom" style="animation:none;"></div>
+      </div>
+      <div class="logo-title">BURGER RUSH</div>
+      <div class="logo-sub">주문대로, 재빠르게</div>
+    </div>
+    <button class="btn-start" id="btn-start">게임 시작</button>
+    <div class="title-hint">손님 주문을 보고 순서대로 재료를 쌓아 제출하세요. 키보드 S D F J K L 로 재료를, SPACE 로 제출할 수 있어요.</div>
+  </div>
+
+  <!-- COUNTDOWN -->
+  <div id="screen-countdown" class="screen">
+    <div class="countdown-label">준비하세요</div>
+    <div class="countdown-number" id="countdown-number">3</div>
+  </div>
+
+  <!-- GAME -->
+  <div id="screen-game" class="screen">
+    <div class="topbar">
+      <div class="stat-box">
+        <div class="stat-label">COMBO</div>
+        <div class="heat-row">
+          <span style="font-size:13px;" id="combo-flame">🔥</span>
+          <div class="heat-bar"><div class="heat-fill" id="heat-fill"></div></div>
+        </div>
+      </div>
+      <div class="score-center">
+        <div class="stat-label">SCORE</div>
+        <div class="stat-value" id="score-value">0</div>
+      </div>
+      <div class="stat-box timer-box" id="timer-box">
+        <div class="stat-label">TIME</div>
+        <div class="timer-value" id="timer-value">15.0</div>
+        <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="ticket-wrap">
+      <div class="ticket-scale" id="ticket-scale">
+        <div class="ticket">
+          <div class="ticket-head"><span>손님 주문</span><span id="round-label">ROUND 1</span></div>
+          <div class="order-list" id="order-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="build-zone">
+      <div class="feedback" id="feedback"></div>
+      <div class="empty-hint" id="empty-hint">재료를 선택해 햄버거를 쌓아보세요</div>
+      <div class="burger-wrap" id="burger-wrap">
+        <div class="burger-stack" id="burger-stack"></div>
+        <div class="plate"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="tray-col">
+        <button class="reset-btn" id="reset-btn">🔄 초기화</button>
+        <div class="ingredient-tray" id="ingredient-tray"></div>
+      </div>
+      <button class="bell-btn" id="bell-btn">
+        <span class="bell-icon">🔔</span>
+        <span class="bell-label">제출</span>
+        <span class="bell-key">SPACE</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="screen-gameover" class="screen">
+    <div class="go-title">GAME OVER</div>
+    <div class="go-stats">
+      <div class="go-row"><span>최종 점수</span><b id="go-score">0</b></div>
+      <div class="go-row"><span>만든 햄버거</span><b id="go-burgers">0</b></div>
+      <div class="go-row"><span>최고 콤보</span><b id="go-combo">x0</b></div>
+    </div>
+    <button class="btn-restart" id="btn-restart">다시하기</button>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- ingredient definitions ----------
+  const ING = {
+    bun:     { id:'bun',     key:'S', label:'빵',   color:'#D98E4A', cls:'ing-bun-mid' },
+    patty:   { id:'patty',   key:'D', label:'패티',  color:'#6B4226', cls:'ing-patty' },
+    cabbage: { id:'cabbage', key:'F', label:'양배추', color:'#7CB518', cls:'ing-cabbage' },
+    cheese:  { id:'cheese',  key:'J', label:'치즈',  color:'#FFC93C', cls:'ing-cheese' },
+    chicken: { id:'chicken', key:'K', label:'치킨',  color:'#E3A857', cls:'ing-chicken' },
+    sauce:   { id:'sauce',   key:'L', label:'소스',  color:'#E4572E', cls:'ing-sauce' },
+  };
+  const TRAY_ORDER = ['bun','patty','cabbage','cheese','chicken','sauce'];
+  const MIDDLE_IDS = ['patty','cabbage','cheese','chicken','sauce'];
+  const KEY_TO_ING = {};
+  Object.values(ING).forEach(i => KEY_TO_ING[i.key] = i.id);
+
+  // ---------- state ----------
+  let state = 'title'; // title | playing | gameover
+  let score = 0;
+  let combo = 0;
+  let maxCombo = 0;
+  let burgersMade = 0;
+  let round = 0;
+  let order = [];
+  let burger = [];
+  let timeLeft = 0;
+  let timeMax = 15;
+  let timerId = null;
+  const BASE_TIME = 15;
+  const MAX_BUILD = 12;
+
+  // ---------- audio (simple synth, no files needed) ----------
+  let actx = null;
+  function ensureAudio(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } }
+  function beep(freq, dur, type, gain){
+    if(!actx) return;
+    const t0 = actx.currentTime;
+    const osc = actx.createOscillator();
+    const g = actx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gain || 0.15, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    osc.connect(g); g.connect(actx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+  function sweep(freqStart, freqEnd, dur, type, gain){
+    if(!actx) return;
+    const t0 = actx.currentTime;
+    const osc = actx.createOscillator();
+    const g = actx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freqStart, t0);
+    osc.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gain || 0.14, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    osc.connect(g); g.connect(actx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+  function noiseBurst(dur, filterFreq, gain, qVal){
+    if(!actx) return;
+    const bufferSize = Math.max(1, Math.floor(actx.sampleRate * dur));
+    const buffer = actx.createBuffer(1, bufferSize, actx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i=0;i<bufferSize;i++){ data[i] = (Math.random()*2-1) * (1 - i/bufferSize); }
+    const noise = actx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = actx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = filterFreq;
+    filter.Q.value = qVal || 1;
+    const g = actx.createGain();
+    g.gain.setValueAtTime(gain || 0.15, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+    noise.connect(filter); filter.connect(g); g.connect(actx.destination);
+    noise.start();
+  }
+  function playIngredientSound(id){
+    ensureAudio();
+    switch(id){
+      case 'bun':
+        beep(300, 0.09, 'sine', 0.14);
+        setTimeout(()=>beep(240, 0.08, 'sine', 0.1), 40);
+        break;
+      case 'patty':
+        noiseBurst(0.16, 1100, 0.16, 0.8);
+        beep(140, 0.14, 'triangle', 0.12);
+        break;
+      case 'cabbage':
+        noiseBurst(0.07, 3800, 0.15, 1.4);
+        setTimeout(()=>noiseBurst(0.06, 4400, 0.12, 1.4), 45);
+        break;
+      case 'cheese':
+        sweep(480, 760, 0.2, 'sine', 0.13);
+        break;
+      case 'chicken':
+        noiseBurst(0.12, 2600, 0.16, 1.1);
+        beep(680, 0.05, 'square', 0.05);
+        break;
+      case 'sauce':
+        sweep(950, 320, 0.16, 'triangle', 0.12);
+        break;
+      default:
+        beep(440, 0.06, 'square', 0.05);
+    }
+  }
+  function playSuccessSound(){
+    ensureAudio();
+    [523.25, 659.25, 783.99].forEach((f,i)=> setTimeout(()=>beep(f,0.22,'triangle',0.16), i*70));
+  }
+  function playFailSound(){
+    ensureAudio();
+    beep(180, 0.28, 'sawtooth', 0.14);
+    setTimeout(()=>beep(120,0.3,'sawtooth',0.12), 90);
+  }
+  function playClickSound(){ ensureAudio(); beep(440,0.06,'square',0.05); }
+  function playBellSound(){ ensureAudio(); beep(880,0.12,'sine',0.12); setTimeout(()=>beep(1046.5,0.14,'sine',0.1),60); }
+
+  // ---------- difficulty ----------
+  function getMiddleCount(r){
+    if(r<=2) return 1;
+    if(r<=5) return 2;
+    if(r<=9) return 3;
+    if(r<=14) return 4;
+    return Math.min(5 + Math.floor((r-15)/6), 7);
+  }
+
+  function generateOrder(r){
+    const n = getMiddleCount(r);
+    const mids = [];
+    for(let i=0;i<n;i++){
+      mids.push(MIDDLE_IDS[Math.floor(Math.random()*MIDDLE_IDS.length)]);
+    }
+    return ['bun', ...mids, 'bun'];
+  }
+
+  // ---------- DOM refs ----------
+  const $ = sel => document.querySelector(sel);
+  const screens = {
+    title: $('#screen-title'),
+    countdown: $('#screen-countdown'),
+    playing: $('#screen-game'),
+    gameover: $('#screen-gameover'),
+  };
+  const scoreValueEl = $('#score-value');
+  const heatFillEl = $('#heat-fill');
+  const comboFlameEl = $('#combo-flame');
+  const timerValueEl = $('#timer-value');
+  const timerFillEl = $('#timer-fill');
+  const timerBoxEl = $('#timer-box');
+  const roundLabelEl = $('#round-label');
+  const orderListEl = $('#order-list');
+  const burgerStackEl = $('#burger-stack');
+  const emptyHintEl = $('#empty-hint');
+  const feedbackEl = $('#feedback');
+  const trayEl = $('#ingredient-tray');
+  const bellBtn = $('#bell-btn');
+
+  function showScreen(name){
+    state = name;
+    Object.entries(screens).forEach(([k,el]) => el.classList.toggle('active', k===name));
+  }
+
+  // build ingredient tray buttons once
+  TRAY_ORDER.forEach(id => {
+    const ing = ING[id];
+    const btn = document.createElement('button');
+    btn.className = 'ing-btn';
+    btn.dataset.id = id;
+    btn.innerHTML = `<div class="swatch" style="background:${ing.color}"></div><span>${ing.label}</span><span class="key">${ing.key}</span>`;
+    btn.addEventListener('click', () => addIngredient(id, btn));
+    trayEl.appendChild(btn);
+  });
+
+  function pressAnim(el){
+    if(!el) return;
+    el.classList.add('pressed');
+    setTimeout(()=> el.classList.remove('pressed'), 100);
+  }
+
+  function ingredientNode(id){
+    const ing = ING[id];
+    const div = document.createElement('div');
+    if(id === 'bun'){
+      div.className = 'ing ing-bun-mid';
+    } else {
+      div.className = 'ing ' + ing.cls;
+    }
+    if(id === 'sauce'){
+      div.innerHTML = `<svg viewBox="0 0 150 12" preserveAspectRatio="none">
+        <path d="M0,6 Q12,-2 24,6 T48,6 T72,6 T96,6 T120,6 T150,6" fill="none" stroke="#E4572E" stroke-width="5" stroke-linecap="round"/>
+      </svg>`;
+    }
+    return div;
+  }
+
+  function renderOrder(){
+    orderListEl.innerHTML = '';
+    order.forEach((id, idx) => {
+      const chip = document.createElement('div');
+      chip.className = 'order-chip';
+      chip.innerHTML = `<span class="order-num">${idx + 1}</span><span class="order-swatch" style="background:${ING[id].color}"></span><span>${ING[id].label}</span>`;
+      orderListEl.appendChild(chip);
+    });
+    fitTicket();
+  }
+
+  function fitTicket(){
+    const scaleEl = $('#ticket-scale');
+    const wrap = $('.ticket-wrap');
+    scaleEl.style.transform = 'scale(1)';
+    requestAnimationFrame(() => {
+      const available = wrap.clientHeight;
+      const contentHeight = scaleEl.scrollHeight;
+      let scale = 1;
+      if(contentHeight > available && available > 20){
+        scale = Math.max(0.55, available / contentHeight);
+      }
+      scaleEl.style.transform = 'scale(' + scale + ')';
+    });
+  }
+
+  function renderBurger(){
+    burgerStackEl.innerHTML = '';
+    emptyHintEl.style.display = burger.length ? 'none' : 'block';
+    burger.forEach((id, idx) => {
+      let node;
+      if(id === 'bun'){
+        node = document.createElement('div');
+        const isBottom = (idx === 0);
+        node.className = 'ing ' + (isBottom ? 'ing-bun-bottom' : 'ing-bun-top');
+      } else {
+        node = ingredientNode(id);
+      }
+      burgerStackEl.appendChild(node);
+    });
+    fitBurger();
+  }
+
+  function fitBurger(){
+    const wrap = $('#burger-wrap');
+    const zone = $('.build-zone');
+    wrap.style.transform = 'scale(1)';
+    requestAnimationFrame(() => {
+      const available = zone.clientHeight - 6;
+      const contentHeight = wrap.scrollHeight;
+      let scale = 1;
+      if(contentHeight > available && available > 20){
+        scale = Math.max(0.5, available / contentHeight);
+      }
+      wrap.style.transform = 'scale(' + scale + ')';
+    });
+  }
+
+  function renderStats(){
+    scoreValueEl.textContent = score;
+    const heatPct = Math.min(combo, 10) * 10;
+    heatFillEl.style.width = heatPct + '%';
+    comboFlameEl.textContent = combo > 0 ? `🔥x${combo}` : '🔥';
+  }
+
+  function renderTimer(){
+    timerValueEl.textContent = timeLeft.toFixed(1);
+    const pct = Math.max(0, Math.min(100, (timeLeft / timeMax) * 100));
+    timerFillEl.style.width = pct + '%';
+    if(pct < 50 && pct >= 25){ timerFillEl.style.background = '#F4A300'; }
+    else if(pct < 25){ timerFillEl.style.background = '#D64545'; }
+    else { timerFillEl.style.background = '#5C9E3B'; }
+    timerBoxEl.classList.toggle('timer-low', pct < 25);
+  }
+
+  function flashFeedback(text, ok){
+    feedbackEl.textContent = text;
+    feedbackEl.className = 'feedback show ' + (ok ? 'ok' : 'bad');
+    void feedbackEl.offsetWidth; // restart animation
+    feedbackEl.classList.remove('show');
+    void feedbackEl.offsetWidth;
+    feedbackEl.classList.add('show');
+    setTimeout(()=> feedbackEl.classList.remove('show'), 800);
+  }
+
+  function newOrder(){
+    round += 1;
+    order = generateOrder(round);
+    burger = [];
+    roundLabelEl.textContent = 'ROUND ' + round;
+    renderOrder();
+    renderBurger();
+  }
+
+  function resetBurger(){
+    if(state !== 'playing') return;
+    if(burger.length === 0) return;
+    burger = [];
+    renderBurger();
+    pressAnim($('#reset-btn'));
+    playClickSound();
+  }
+
+  function addIngredient(id, btnEl){
+    if(state !== 'playing') return;
+    if(burger.length >= MAX_BUILD){
+      pressAnim(btnEl);
+      return;
+    }
+    burger.push(id);
+    renderBurger();
+    pressAnim(btnEl);
+    playIngredientSound(id);
+  }
+
+  function arraysEqual(a,b){
+    if(a.length !== b.length) return false;
+    for(let i=0;i<a.length;i++) if(a[i] !== b[i]) return false;
+    return true;
+  }
+
+  function submitOrder(){
+    if(state !== 'playing') return;
+    bellBtn.classList.remove('ring'); void bellBtn.offsetWidth; bellBtn.classList.add('ring');
+    playBellSound();
+
+    const correct = arraysEqual(order, burger);
+    if(correct){
+      combo += 1;
+      maxCombo = Math.max(maxCombo, combo);
+      burgersMade += 1;
+      const speedBonus = Math.floor(timeLeft * 5);
+      const comboBonus = (combo - 1) * 20;
+      score += 100 + speedBonus + comboBonus;
+
+      const middleCount = order.length - 2;
+      const bonusTime = Math.max(3, 6 - Math.floor(middleCount / 2));
+      const capTime = Math.min(20, 12 + middleCount * 2);
+      timeLeft = Math.min(timeLeft + bonusTime, capTime);
+      timeMax = Math.max(timeMax, capTime);
+
+      flashFeedback('주문 성공! +' + (100 + speedBonus + comboBonus), true);
+      playSuccessSound();
+      renderStats();
+      renderTimer();
+      newOrder();
+    } else {
+      combo = 0;
+      score = Math.max(0, score - 50);
+      timeLeft = Math.max(0, timeLeft - 3);
+      flashFeedback('주문 실패!', false);
+      playFailSound();
+      burger = [];
+      renderBurger();
+      renderStats();
+      renderTimer();
+      if(timeLeft <= 0){ endGame(); }
+    }
+  }
+
+  function tick(){
+    timeLeft -= 0.1;
+    if(timeLeft <= 0){
+      timeLeft = 0;
+      renderTimer();
+      endGame();
+      return;
+    }
+    renderTimer();
+  }
+
+  function playCountdownSound(n){
+    ensureAudio();
+    if(n > 0){ beep(500 + (3-n)*80, 0.14, 'square', 0.14); }
+    else { beep(900, 0.22, 'triangle', 0.18); setTimeout(()=>beep(1200,0.2,'triangle',0.15), 90); }
+  }
+
+  let countdownTimer = null;
+  function startCountdown(onDone){
+    showScreen('countdown');
+    let n = 3;
+    const numEl = $('#countdown-number');
+    const setNumber = (text) => {
+      numEl.textContent = text;
+      numEl.classList.remove('countdown-number', 'go-text');
+      void numEl.offsetWidth;
+      numEl.classList.add('countdown-number');
+      if(String(text).length > 1) numEl.classList.add('go-text');
+    };
+    setNumber(n);
+    playCountdownSound(n);
+    if(countdownTimer) clearInterval(countdownTimer);
+    countdownTimer = setInterval(() => {
+      n -= 1;
+      if(n > 0){
+        setNumber(n);
+        playCountdownSound(n);
+      } else {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+        setNumber('GO!');
+        playCountdownSound(0);
+        setTimeout(onDone, 500);
+      }
+    }, 800);
+  }
+
+  function startGame(){
+    score = 0; combo = 0; maxCombo = 0; burgersMade = 0; round = 0;
+    timeLeft = BASE_TIME; timeMax = BASE_TIME;
+    burger = [];
+    showScreen('playing');
+    renderStats();
+    newOrder();
+    renderTimer();
+    if(timerId) clearInterval(timerId);
+    timerId = setInterval(tick, 100);
+  }
+
+  function endGame(){
+    if(timerId){ clearInterval(timerId); timerId = null; }
+    showScreen('gameover');
+    $('#go-score').textContent = score;
+    $('#go-burgers').textContent = burgersMade;
+    $('#go-combo').textContent = 'x' + maxCombo;
+  }
+
+  // ---------- input ----------
+  $('#btn-start').addEventListener('click', () => { ensureAudio(); startCountdown(startGame); });
+  $('#btn-restart').addEventListener('click', () => { ensureAudio(); startCountdown(startGame); });
+  bellBtn.addEventListener('click', () => { pressAnim(bellBtn); submitOrder(); });
+  $('#reset-btn').addEventListener('click', resetBurger);
+
+  window.addEventListener('keydown', (e) => {
+    if(state !== 'playing') return;
+    const key = e.key.toUpperCase();
+    if(key === ' ' || e.code === 'Space'){
+      e.preventDefault();
+      submitOrder();
+      return;
+    }
+    if(KEY_TO_ING[key]){
+      const id = KEY_TO_ING[key];
+      const btn = trayEl.querySelector(`.ing-btn[data-id="${id}"]`);
+      addIngredient(id, btn);
+    }
+  });
+
+  window.addEventListener('resize', () => { if(state === 'playing'){ fitBurger(); fitTicket(); } });
+
+  showScreen('title');
+})();
+</script>
+</body>
+</html>
